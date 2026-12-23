@@ -42,6 +42,14 @@ export function createBetterAuth(db: Database['db'], env: AppEnv) {
     },
     advanced: {
       generateId: false,
+      ...(env.NODE_ENV === 'production'
+        ? {
+            defaultCookieAttributes: {
+              sameSite: 'none' as const,
+              secure: true,
+            },
+          }
+        : {}),
     },
   });
 }

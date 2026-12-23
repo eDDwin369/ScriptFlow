@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { ApiWarmup } from '@/components/api-warmup';
 import { authClient } from '@/lib/auth-client';
 
 export default function RegisterPage() {
@@ -38,6 +39,7 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <ApiWarmup />
       <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-8 shadow-sm">
         <Link href="/" className="font-serif text-xl font-semibold text-zinc-900">
           ScriptFlow

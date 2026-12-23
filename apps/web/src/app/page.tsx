@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ApiWarmup } from '@/components/api-warmup';
 import {
   ArrowRight,
   BookOpen,
@@ -68,6 +69,7 @@ const faqs = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-paper text-ink">
+      <ApiWarmup />
       {/* Header */}
       <header className="border-b border-zinc-200/80 bg-paper/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
