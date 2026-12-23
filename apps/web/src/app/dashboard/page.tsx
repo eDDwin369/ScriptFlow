@@ -1,15 +1,32 @@
 'use client';
 
-import type { ProjectSummary, UserProfile } from '@scriptflow/shared-types';
+import type { ProjectDetail, ProjectSummary, UserProfile } from '@scriptflow/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Film, Plus, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CreateProjectModal } from '@/components/create-project-modal';
 import { apiRequest } from '@/lib/api';
 
 export default function DashboardPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+
+  async function openProjectScript(projectId: string) {
+    if (openingId) return;
+    setOpeningId(projectId);
+    try {
+      const detail = await apiRequest<ProjectDetail>(`/projects/${projectId}`);
+      const firstScript = detail.scripts[0];
+      if (firstScript) {
+        router.push(`/projects/${projectId}/scripts/${firstScript.id}`);
+      }
+    } finally {
+      setOpeningId(null);
+    }
+  }
 
   const { data: user } = useQuery({
     queryKey: ['users', 'me'],
@@ -109,7 +126,16 @@ export default function DashboardPage() {
             {projects.map((project) => (
               <div
                 key={project.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-300"
+                role="button"
+                tabIndex={0}
+                onClick={() => openProjectScript(project.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    void openProjectScript(project.id);
+                  }
+                }}
+                className="flex cursor-pointer flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 transition-all hover:border-zinc-400 hover:shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -119,7 +145,10 @@ export default function DashboardPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => deleteMutation.mutate(project.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteMutation.mutate(project.id);
+                      }}
                       className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-red-600"
                       title="Move to Trash"
                     >
@@ -129,6 +158,11 @@ export default function DashboardPage() {
 
                   <h3 className="mt-3 font-malayalam text-lg font-medium text-zinc-900">
                     {project.title}
+                    {openingId === project.id && (
+                      <span className="ml-2 text-xs font-normal text-zinc-400">
+                        Opening...
+                      </span>
+                    )}
                   </h3>
                   {project.description && (
                     <p className="mt-1 line-clamp-2 text-sm text-zinc-600">

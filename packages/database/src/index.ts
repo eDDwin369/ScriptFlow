@@ -5,7 +5,7 @@ import * as schema from './schema.js';
 const { Pool } = pg;
 
 export * from './schema.js';
-export { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+export { and, asc, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm';
 
 export type Database = ReturnType<typeof createDatabase>;
 

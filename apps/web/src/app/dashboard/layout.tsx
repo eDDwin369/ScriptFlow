@@ -98,7 +98,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="border-t border-zinc-200 p-4">
-          <div className="rounded-lg border border-zinc-200 bg-paper p-3">
+          <Link
+            href="/dashboard/subscription"
+            className="block rounded-lg border border-zinc-200 bg-paper p-3 transition-colors hover:border-zinc-300"
+          >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 {user.plan === 'pro' ? 'Pro Plan' : 'Free Plan'}
@@ -108,9 +111,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <p className="mt-1 text-xs text-zinc-600">
               {user.plan === 'pro'
                 ? 'Unlimited active projects'
-                : 'Up to 2 active projects'}
+                : 'Up to 2 active projects · Upgrade'}
             </p>
-          </div>
+          </Link>
           <button
             type="button"
             onClick={handleSignOut}

@@ -5,6 +5,7 @@ import type { ProjectDetail } from '@scriptflow/shared-types';
 import { createProjectSchema, type CreateProjectInput } from '@scriptflow/validation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { apiRequest, ApiClientError } from '@/lib/api';
@@ -15,6 +16,7 @@ interface CreateProjectModalProps {
 }
 
 export function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -40,11 +42,15 @@ export function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
         method: 'POST',
         body: JSON.stringify(data),
       }),
-    onSuccess: () => {
+    onSuccess: (project) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       reset();
       setServerError(null);
       onClose();
+      const firstScript = project.scripts[0];
+      if (firstScript) {
+        router.push(`/projects/${project.id}/scripts/${firstScript.id}`);
+      }
     },
     onError: (err) => {
       if (err instanceof ApiClientError) {

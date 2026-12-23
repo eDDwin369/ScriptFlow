@@ -12,16 +12,21 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.709.0",
+    "@aws-sdk/s3-request-presigner": "^3.709.0",
     "@nestjs/common": "^10.4.15",
     "@nestjs/core": "^10.4.15",
     "@nestjs/platform-express": "^10.4.15",
     "@nestjs/swagger": "^8.0.7",
     "@scriptflow/database": "workspace:*",
+    "@scriptflow/formatting-engine": "workspace:*",
+    "@scriptflow/screenplay-engine": "workspace:*",
     "@scriptflow/shared-types": "workspace:*",
     "@scriptflow/validation": "workspace:*",
     "better-auth": "^1.2.4",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "playwright": "^1.49.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^3.24.1"

@@ -11,9 +11,13 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
+    "@scriptflow/editor-extensions": "workspace:*",
+    "@scriptflow/screenplay-engine": "workspace:*",
     "@scriptflow/shared-types": "workspace:*",
     "@scriptflow/validation": "workspace:*",
     "@tanstack/react-query": "^5.62.7",
+    "@tiptap/pm": "^2.27.3",
+    "@tiptap/react": "^2.27.3",
     "better-auth": "^1.2.4",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
@@ -22,7 +26,8 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.2",
     "tailwind-merge": "^2.6.0",
-    "zod": "^3.24.1"
+    "zod": "^3.24.1",
+    "zustand": "^5.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

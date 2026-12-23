@@ -90,6 +90,92 @@ export const resetPasswordSchema = z.object({
     .max(128, 'Password is too long'),
 });
 
+export const createScriptSchema = z.object({
+  projectId: z.string().uuid('Valid projectId is required'),
+  title: z.string().trim().min(1, 'Script title is required').max(160),
+  language: supportedLanguageSchema.default('ml'),
+  formatId: z.string().trim().min(1).max(64).default('malayalam-film-v1'),
+});
+
+export const updateScriptSchema = z.object({
+  title: z.string().trim().min(1).max(160).optional(),
+  language: supportedLanguageSchema.optional(),
+  formatId: z.string().trim().min(1).max(64).optional(),
+});
+
+export const saveScriptContentSchema = z.object({
+  expectedRevision: z.number().int().positive(),
+  content: z.object({
+    type: z.literal('doc'),
+    content: z.array(z.record(z.unknown())),
+  }),
+});
+
+export type CreateScriptInput = z.infer<typeof createScriptSchema>;
+export type UpdateScriptInput = z.infer<typeof updateScriptSchema>;
+export type SaveScriptContentInput = z.infer<typeof saveScriptContentSchema>;
+
+export const createSceneSchema = z.object({
+  nodeId: z.string().trim().min(1).max(64),
+  heading: z.string().trim().min(1).max(240),
+  location: z.string().trim().max(160).nullable().optional(),
+  interiorExterior: z.string().trim().max(32).nullable().optional(),
+  timeOfDay: z.string().trim().max(64).nullable().optional(),
+  summary: z.string().trim().max(1000).nullable().optional(),
+});
+
+export const updateSceneSchema = z.object({
+  heading: z.string().trim().min(1).max(240).optional(),
+  location: z.string().trim().max(160).nullable().optional(),
+  interiorExterior: z.string().trim().max(32).nullable().optional(),
+  timeOfDay: z.string().trim().max(64).nullable().optional(),
+  summary: z.string().trim().max(1000).nullable().optional(),
+});
+
+export const reorderScenesSchema = z.object({
+  sceneIds: z.array(z.string().uuid()).min(1),
+});
+
+export const createCharacterSchema = z.object({
+  name: z.string().trim().min(1, 'Character name is required').max(120),
+  aliases: z.array(z.string().trim().min(1).max(80)).default([]),
+  age: z.string().trim().max(32).nullable().optional(),
+  description: z.string().trim().max(1000).nullable().optional(),
+  characterArc: z.string().trim().max(1000).nullable().optional(),
+});
+
+export const updateCharacterSchema = createCharacterSchema.partial();
+
+export const createVersionSchema = z.object({
+  description: z.string().trim().max(240).optional(),
+});
+
+export const exportPdfSchema = z.object({
+  pageSize: z.enum(['A4', 'LETTER']).default('A4'),
+  fontFamily: z
+    .enum(['Noto Sans Malayalam', 'Manjari', 'Noto Serif Malayalam'])
+    .default('Noto Sans Malayalam'),
+  fontSizePt: z.number().min(10).max(16).default(12),
+  includeTitlePage: z.boolean().default(true),
+  includePageNumbers: z.boolean().default(true),
+  includeSceneNumbers: z.boolean().default(true),
+  includeNotes: z.boolean().default(false),
+  authorName: z.string().trim().max(120).optional(),
+});
+
+export const checkoutSchema = z.object({
+  billingCycle: z.enum(['monthly', 'yearly']).default('monthly'),
+});
+
+export type CreateSceneInput = z.infer<typeof createSceneSchema>;
+export type UpdateSceneInput = z.infer<typeof updateSceneSchema>;
+export type ReorderScenesInput = z.infer<typeof reorderScenesSchema>;
+export type CreateCharacterInput = z.infer<typeof createCharacterSchema>;
+export type UpdateCharacterInput = z.infer<typeof updateCharacterSchema>;
+export type CreateVersionInput = z.infer<typeof createVersionSchema>;
+export type ExportPdfInput = z.infer<typeof exportPdfSchema>;
+export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

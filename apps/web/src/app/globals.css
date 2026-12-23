@@ -21,3 +21,109 @@
     overflow-x: hidden;
   }
 }
+
+/* Screenplay Editor Typography & Element Formatting */
+.ProseMirror.sf-editor {
+  outline: none;
+  font-family: var(--font-malayalam), var(--font-inter), sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #18181b;
+}
+
+.sf-node {
+  position: relative;
+  min-height: 1.5em;
+}
+
+.sf-node.is-empty::before {
+  content: attr(data-placeholder);
+  color: #a1a1aa;
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+.sf-scene-heading {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #09090b;
+}
+
+.sf-scene-heading:first-child {
+  margin-top: 0;
+}
+
+.sf-action {
+  margin-top: 0.65rem;
+  margin-bottom: 0.65rem;
+  max-width: 100%;
+  color: #27272a;
+}
+
+.sf-character {
+  margin-top: 1.15rem;
+  margin-bottom: 0.15rem;
+  margin-left: auto;
+  margin-right: auto;
+  width: 55%;
+  text-align: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #09090b;
+}
+
+.sf-parenthetical {
+  margin-top: 0.1rem;
+  margin-bottom: 0.15rem;
+  margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.92em;
+  color: #52525b;
+}
+
+.sf-dialogue {
+  margin-top: 0.15rem;
+  margin-bottom: 0.85rem;
+  margin-left: auto;
+  margin-right: auto;
+  width: 68%;
+  color: #18181b;
+}
+
+.sf-transition {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  text-align: right;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #18181b;
+}
+
+.sf-shot {
+  margin-top: 0.9rem;
+  margin-bottom: 0.5rem;
+  border-left: 2px solid #a1a1aa;
+  padding-left: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #27272a;
+}
+
+.sf-note {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-left: 3px solid #eab308;
+  background-color: #fefce8;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.92em;
+  font-style: italic;
+  color: #713f12;
+}

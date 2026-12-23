@@ -31,7 +31,14 @@ async function bootstrap() {
 
   // Mount Better Auth before express.json() so it handles raw request streams cleanly
   expressApp.all('/api/v1/auth/*', toNodeHandler(auth));
-  expressApp.use(express.json({ limit: '5mb' }));
+  expressApp.use(
+    express.json({
+      limit: '5mb',
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+      },
+    }),
+  );
   expressApp.use(express.urlencoded({ extended: true }));
 
   app.setGlobalPrefix('api/v1');

@@ -52,6 +52,17 @@ export interface ScriptSummary {
   deletedAt: string | null;
 }
 
+export interface ScriptDetail extends ScriptSummary {
+  content: Record<string, unknown>;
+}
+
+export interface SaveScriptContentResponse {
+  id: string;
+  revision: number;
+  wordCount: number;
+  updatedAt: string;
+}
+
 export interface ProjectDetail extends ProjectSummary {
   scripts: ScriptSummary[];
 }
@@ -61,4 +72,59 @@ export interface ApiErrorResponse {
   code: string;
   message: string;
   details?: Record<string, unknown>;
+}
+
+export interface SceneItem {
+  id: string;
+  scriptId: string;
+  nodeId: string;
+  sceneNumber: number;
+  heading: string;
+  location: string | null;
+  interiorExterior: string | null;
+  timeOfDay: string | null;
+  summary: string | null;
+  sortOrder: number;
+}
+
+export interface CharacterItem {
+  id: string;
+  projectId: string;
+  name: string;
+  aliases: string[];
+  age: string | null;
+  description: string | null;
+  characterArc: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScriptVersionSummary {
+  id: string;
+  scriptId: string;
+  versionNumber: number;
+  description: string | null;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface ScriptVersionDetail extends ScriptVersionSummary {
+  contentSnapshot: Record<string, unknown>;
+}
+
+export interface ExportRecord {
+  id: string;
+  scriptId: string;
+  fileType: 'pdf' | 'docx';
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  revision: number;
+  createdAt: string;
+}
+
+export interface EntitlementLimits {
+  plan: PlanTier;
+  maxActiveProjects: number | null;
+  versionRetentionDays: number | null;
+  advancedExport: boolean;
+  customTemplates: boolean;
 }
