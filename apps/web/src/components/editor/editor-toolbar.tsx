@@ -74,10 +74,12 @@ export function EditorToolbar({
     focusMode,
     rightSidebarOpen,
     saveStatus,
+    manglishEnabled,
     setZoom,
     togglePageView,
     toggleFocusMode,
     toggleRightSidebar,
+    toggleManglish,
   } = useEditorStore();
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -205,6 +207,21 @@ export function EditorToolbar({
             <PanelRight className="h-3.5 w-3.5" />
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={toggleManglish}
+          title="Switch Typing Language: English / Manglish→Malayalam (Ctrl+M)"
+          className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
+            manglishEnabled
+              ? 'border-zinc-900 bg-zinc-900 text-white'
+              : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+          }`}
+        >
+          <span className="font-malayalam">
+            {manglishEnabled ? 'മ · ML' : 'EN'}
+          </span>
+        </button>
 
         {onToggleDictation && (
           <button

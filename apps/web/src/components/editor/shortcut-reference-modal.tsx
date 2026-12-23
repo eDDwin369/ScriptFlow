@@ -108,6 +108,12 @@ export function ShortcutReferenceModal({
                 </kbd>
               </li>
               <li className="flex justify-between">
+                <span>Toggle English / Manglish</span>
+                <kbd className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px]">
+                  Ctrl + M
+                </kbd>
+              </li>
+              <li className="flex justify-between">
                 <span>Undo / Redo</span>
                 <kbd className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px]">
                   Ctrl + Z / Ctrl + Y

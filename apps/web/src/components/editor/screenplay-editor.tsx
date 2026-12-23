@@ -5,6 +5,7 @@ import {
   getActiveScreenplayElement,
 } from '@scriptflow/editor-extensions';
 import {
+  getManglishSuggestions,
   getScreenplayMetadata,
   parseScreenplay,
   type ScreenplayDocument,
@@ -36,6 +37,7 @@ import { useVoiceDictation } from '@/hooks/use-voice-dictation';
 import { useEditorStore } from '@/stores/editor-store';
 import { CharacterManagerModal } from './character-manager-modal';
 import { EditorToolbar } from './editor-toolbar';
+import { ManglishSuggestions } from './manglish-suggestions';
 import { VersionHistoryModal } from './version-history-modal';
 
 interface ScreenplayEditorProps {
@@ -69,9 +71,11 @@ export function ScreenplayEditor({
     rightSidebarOpen,
     revision,
     saveStatus,
+    manglishEnabled,
     setActiveElement,
     setSaveStatus,
     setRevision,
+    toggleManglish,
   } = useEditorStore();
 
   const [sceneSearch, setSceneSearch] = useState('');
@@ -219,6 +223,129 @@ export function ScreenplayEditor({
     return () => clearInterval(interval);
   }, [saveStatus, script.id]);
 
+  // Manglish live transliteration & suggestion state
+  const [manglishWord, setManglishWord] = useState('');
+  const [manglishSuggestions, setManglishSuggestions] = useState<string[]>([]);
+  const [manglishIndex, setManglishIndex] = useState(0);
+  const [manglishPos, setManglishPos] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+
+  const manglishRef = useRef({
+    enabled: manglishEnabled,
+    word: '',
+    from: 0,
+    to: 0,
+    suggestions: [] as string[],
+    selectedIndex: 0,
+  });
+
+  useEffect(() => {
+    manglishRef.current.enabled = manglishEnabled;
+    if (!manglishEnabled) {
+      manglishRef.current.word = '';
+      manglishRef.current.suggestions = [];
+      setManglishWord('');
+      setManglishSuggestions([]);
+      setManglishPos(null);
+    }
+  }, [manglishEnabled]);
+
+  // Ctrl+M / Cmd+M toggles EN <-> മ (Manglish) anywhere in the editor
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleManglish();
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [toggleManglish]);
+
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+
+  const clearManglishPopup = useCallback(() => {
+    manglishRef.current.word = '';
+    manglishRef.current.suggestions = [];
+    manglishRef.current.selectedIndex = 0;
+    setManglishWord('');
+    setManglishSuggestions([]);
+    setManglishIndex(0);
+    setManglishPos(null);
+  }, []);
+
+  const commitManglishSuggestion = useCallback(
+    (replacement: string, appendSpace = false) => {
+      const ed = editorRef.current;
+      if (!ed) return;
+      const { from, to } = manglishRef.current;
+      const textToInsert = appendSpace ? `${replacement} ` : replacement;
+      ed.chain()
+        .focus()
+        .insertContentAt({ from, to }, textToInsert)
+        .run();
+      clearManglishPopup();
+    },
+    [clearManglishPopup],
+  );
+
+  const refreshManglishSuggestions = useCallback(
+    (ed: NonNullable<ReturnType<typeof useEditor>>) => {
+      if (!manglishRef.current.enabled || ed.view.composing) {
+        clearManglishPopup();
+        return;
+      }
+
+      const { selection } = ed.state;
+      if (!selection.empty) {
+        clearManglishPopup();
+        return;
+      }
+
+      const { $from } = selection;
+      const textBefore = $from.parent.textBetween(
+        0,
+        $from.parentOffset,
+        undefined,
+        '\ufffc',
+      );
+      const match = /([a-zA-Z]+)$/.exec(textBefore);
+
+      if (!match) {
+        clearManglishPopup();
+        return;
+      }
+
+      const word = match[1]!;
+      const suggestions = getManglishSuggestions(word, 5);
+      if (suggestions.length === 0) {
+        clearManglishPopup();
+        return;
+      }
+
+      const to = $from.pos;
+      const from = to - word.length;
+      const coords = ed.view.coordsAtPos(to);
+
+      manglishRef.current.word = word;
+      manglishRef.current.from = from;
+      manglishRef.current.to = to;
+      manglishRef.current.suggestions = suggestions;
+      manglishRef.current.selectedIndex = 0;
+
+      setManglishWord(word);
+      setManglishSuggestions(suggestions);
+      setManglishIndex(0);
+      setManglishPos({
+        top: Math.min(coords.bottom + 6, window.innerHeight - 220),
+        left: Math.min(coords.left, window.innerWidth - 240),
+      });
+    },
+    [clearManglishPopup],
+  );
+
   const editor = useEditor({
     extensions,
     content: script.content,
@@ -228,13 +355,81 @@ export function ScreenplayEditor({
         class: 'sf-editor min-h-[75vh]',
         spellcheck: 'true',
       },
+      handleKeyDown: (_view, event) => {
+        const state = manglishRef.current;
+        if (!state.enabled || state.suggestions.length === 0) {
+          return false;
+        }
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const next = (state.selectedIndex + 1) % state.suggestions.length;
+          state.selectedIndex = next;
+          setManglishIndex(next);
+          return true;
+        }
+
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          const prev =
+            (state.selectedIndex - 1 + state.suggestions.length) %
+            state.suggestions.length;
+          state.selectedIndex = prev;
+          setManglishIndex(prev);
+          return true;
+        }
+
+        if (event.key === 'Enter' || event.key === 'Tab') {
+          event.preventDefault();
+          const chosen = state.suggestions[state.selectedIndex];
+          if (chosen) {
+            commitManglishSuggestion(chosen, false);
+          }
+          return true;
+        }
+
+        if (event.key === ' ') {
+          event.preventDefault();
+          const chosen = state.suggestions[state.selectedIndex];
+          if (chosen) {
+            commitManglishSuggestion(chosen, true);
+          }
+          return true;
+        }
+
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          clearManglishPopup();
+          return true;
+        }
+
+        const num = Number(event.key);
+        if (
+          !event.ctrlKey &&
+          !event.altKey &&
+          !event.metaKey &&
+          num >= 1 &&
+          num <= state.suggestions.length
+        ) {
+          event.preventDefault();
+          const chosen = state.suggestions[num - 1];
+          if (chosen) {
+            commitManglishSuggestion(chosen, true);
+          }
+          return true;
+        }
+
+        return false;
+      },
     },
     onSelectionUpdate: ({ editor: ed }) => {
       setActiveElement(getActiveScreenplayElement(ed));
+      refreshManglishSuggestions(ed);
     },
     onUpdate: ({ editor: ed }) => {
       setActiveElement(getActiveScreenplayElement(ed));
       setSaveStatus('dirty');
+      refreshManglishSuggestions(ed);
 
       const json = ed.getJSON() as ScreenplayDocument;
       const jsonRecord = json as unknown as Record<string, unknown>;
@@ -261,6 +456,10 @@ export function ScreenplayEditor({
       }, 1500);
     },
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   useEffect(() => {
     return () => {
@@ -721,6 +920,14 @@ export function ScreenplayEditor({
         open={charactersOpen}
         projectId={script.projectId}
         onClose={() => setCharactersOpen(false)}
+      />
+
+      <ManglishSuggestions
+        word={manglishWord}
+        suggestions={manglishSuggestions}
+        selectedIndex={manglishIndex}
+        position={manglishPos}
+        onSelect={(choice) => commitManglishSuggestion(choice, true)}
       />
     </div>
   );

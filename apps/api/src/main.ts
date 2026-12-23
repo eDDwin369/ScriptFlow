@@ -5,6 +5,8 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter.js';
 import { validateEnv } from './config/env.js';
@@ -29,8 +31,50 @@ async function bootstrap() {
   const auth = app.get<BetterAuthInstance>(BETTER_AUTH_TOKEN);
   const expressApp = app.getHttpAdapter().getInstance();
 
+  expressApp.set('trust proxy', 1);
+  expressApp.disable('x-powered-by');
+  expressApp.use(
+    helmet({
+      contentSecurityPolicy: false,
+    }),
+  );
+
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      statusCode: 429,
+      code: 'RATE_LIMITED',
+      message: 'Too many authentication requests. Please try again later.',
+    },
+  });
+
+  const exportLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      statusCode: 429,
+      code: 'RATE_LIMITED',
+      message: 'Too many PDF export requests. Please wait a few minutes.',
+    },
+  });
+
+  const apiLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
   // Mount Better Auth before express.json() so it handles raw request streams cleanly
+  expressApp.use('/api/v1/auth', authLimiter);
   expressApp.all('/api/v1/auth/*', toNodeHandler(auth));
+  expressApp.use('/api/v1/scripts/:id/export/pdf', exportLimiter);
+  expressApp.use('/api/v1', apiLimiter);
   expressApp.use(
     express.json({
       limit: '5mb',

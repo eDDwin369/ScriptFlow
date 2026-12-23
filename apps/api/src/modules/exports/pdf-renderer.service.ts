@@ -14,6 +14,21 @@ export class PdfRendererService {
         args: ['--no-sandbox', '--disable-setuid-sandbox'],
       });
       const page = await browser.newPage();
+
+      // SSRF defense-in-depth: allow only local document & Google Fonts
+      await page.route('**/*', (route) => {
+        const url = route.request().url();
+        if (
+          url === 'about:blank' ||
+          url.startsWith('data:') ||
+          url.startsWith('https://fonts.googleapis.com/') ||
+          url.startsWith('https://fonts.gstatic.com/')
+        ) {
+          return route.continue();
+        }
+        return route.abort();
+      });
+
       await page.setContent(html, { waitUntil: 'networkidle' });
       const pdfBuffer = await page.pdf({
         format: pageSize === 'LETTER' ? 'Letter' : 'A4',

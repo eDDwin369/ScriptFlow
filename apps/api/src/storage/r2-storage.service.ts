@@ -22,8 +22,10 @@ export class R2StorageService {
 
     if (endpoint && accessKeyId && secretAccessKey && bucket) {
       this.client = new S3Client({
-        region: 'auto',
+        region: process.env.R2_REGION ?? process.env.STORAGE_REGION ?? 'auto',
         endpoint,
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId,
           secretAccessKey,
@@ -69,14 +71,26 @@ export class R2StorageService {
     }
 
     const { client, bucket } = this.assertConfigured();
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        Body: body,
-        ContentType: 'application/pdf',
-      }),
-    );
+    const putCommand = new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      ContentType: 'application/pdf',
+    });
+    const uploadUrl = await getSignedUrl(client, putCommand, { expiresIn: 300 });
+    const res = await fetch(uploadUrl, {
+      method: 'PUT',
+      body: new Uint8Array(body),
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Length': String(body.byteLength),
+      },
+    });
+    if (!res.ok) {
+      throw new ServiceUnavailableException({
+        code: 'STORAGE_UPLOAD_FAILED',
+        message: `Object storage upload failed with status ${res.status}.`,
+      });
+    }
     return key;
   }
 
