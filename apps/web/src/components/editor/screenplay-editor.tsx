@@ -252,10 +252,13 @@ export function ScreenplayEditor({
     }
   }, [manglishEnabled]);
 
-  // Ctrl+M / Cmd+M toggles EN <-> മ (Manglish) anywhere in the editor
+  // Ctrl+M / Cmd+M or F9 toggles EN <-> മ (Manglish) anywhere in the editor
   useEffect(() => {
     const onGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'm') {
+      if (
+        ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'm') ||
+        e.key === 'F9'
+      ) {
         e.preventDefault();
         toggleManglish();
       }
@@ -319,7 +322,10 @@ export function ScreenplayEditor({
       }
 
       const word = match[1]!;
-      const suggestions = getManglishSuggestions(word, 5);
+      const malSuggestions = getManglishSuggestions(word, 4);
+      const suggestions = malSuggestions.includes(word)
+        ? malSuggestions
+        : [...malSuggestions, word];
       if (suggestions.length === 0) {
         clearManglishPopup();
         return;

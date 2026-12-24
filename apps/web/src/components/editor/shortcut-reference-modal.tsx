@@ -110,7 +110,7 @@ export function ShortcutReferenceModal({
               <li className="flex justify-between">
                 <span>Toggle English / Manglish</span>
                 <kbd className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px]">
-                  Ctrl + M
+                  F9 or Ctrl + M
                 </kbd>
               </li>
               <li className="flex justify-between">

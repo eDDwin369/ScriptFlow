@@ -44,7 +44,20 @@ export function ManglishSuggestions({
                   : 'text-zinc-800 hover:bg-zinc-100'
               }`}
             >
-              <span>{item}</span>
+              <span className="flex items-center gap-2">
+                <span>{item}</span>
+                {item === word && (
+                  <span
+                    className={`rounded px-1 py-0.5 font-sans text-[9px] font-semibold uppercase ${
+                      idx === selectedIndex
+                        ? 'bg-zinc-700 text-zinc-200'
+                        : 'bg-zinc-100 text-zinc-500'
+                    }`}
+                  >
+                    EN
+                  </span>
+                )}
+              </span>
               <span
                 className={`ml-3 text-[10px] ${
                   idx === selectedIndex ? 'text-zinc-300' : 'text-zinc-400'

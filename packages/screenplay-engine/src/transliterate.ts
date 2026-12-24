@@ -118,6 +118,8 @@ const SCREENPLAY_LEXICON: Array<[string, string[]]> = [
   ['ravile', ['രാവിലെ']],
   ['kochi', ['കൊച്ചി']],
   ['beach', ['ബീച്ച്']],
+  ['bullet', ['ബുള്ളറ്റ്']],
+  ['bullets', ['ബുള്ളറ്റ്സ്']],
   ['veedu', ['വീട്']],
   ['veettil', ['വീട്ടിൽ']],
   ['arjun', ['അർജുൻ']],
